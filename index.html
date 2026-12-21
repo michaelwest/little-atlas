@@ -25,8 +25,12 @@ h1{letter-spacing:-1.1px;font-size:1.65rem;font-weight:1000}
 header>svg{width:44px;height:42px}
 header button,.sectiontitle button{margin-left:auto}
 h2{font-size:1.24rem;font-weight:900;letter-spacing:-.45px}
-#normal{display:flex;flex-direction:column;min-height:0;flex:1}
-#places{padding:24px var(--pad) 19px;min-height:0;display:flex;flex-direction:column;flex:1}
+#normal{display:flex;flex-direction:column;min-height:0;flex:1;overflow:auto}
+header,#places>.sectiontitle,#tools,footer{flex:none}
+#list{min-height:0;flex:0 1 auto;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scroll-padding-block:5px}
+#list:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}
+#list button:focus-visible{outline-offset:-3px}
+#places{padding:24px var(--pad) 19px;min-height:210px;display:flex;flex-direction:column;flex:1 0 0}
 .sectiontitle{position:relative;display:flex;align-items:center;margin:0 -6px 8px 0}
 #count{font-size:.86rem;color:#63738a;background:#f0f3f7;border-radius:9px;padding:1px 8px;font-weight:800;margin-left:9px}
 #clear:hover:not(:disabled){color:#bf3940;background:#fff0ef}
@@ -93,7 +97,7 @@ fieldset{margin:0;border:0;padding:0}
 #problem{position:absolute;left:14px;bottom:28px;max-width:65%;font-size:.87rem;padding:9px 13px}
 #sheet{display:none}
 @media(max-height:780px){:root{--pad:22px}header{padding-block:15px}#places,#editor{padding-block:14px}.item{padding-block:2px}footer{padding-block:13px}}
-@media(max-height:645px){#normal{overflow:auto;display:block}#list{overflow:visible}}
+@media(max-height:420px){header{padding-block:6px}#places{min-height:172px;padding-block:6px}footer{padding-block:8px}}
 @media(max-width:760px){aside{position:absolute;inset:0 auto 0 0;width:min(335px,92%)}#show{left:14px;top:14px}#nav{right:14px}#credit{font-size:11px}#toast,#prompt{left:12px;transform:none;max-width:calc(100% - 88px)}.searchbox input{font-size:16px}body:not(.closed) main:after{content:'';position:absolute;inset:0;background:#1b364936;pointer-events:none}}
 #tools{display:flex;gap:9px;margin-top:16px}
 #tools .action{font-size:.96rem;padding-inline:4px;gap:5px;white-space:nowrap}
@@ -157,7 +161,7 @@ fieldset{margin:0;border:0;padding:0}
 <section id="places">
 <div class="sectiontitle"><h2>My map</h2><span id="count"></span><button id="clear" type="button" class="square" aria-label="Clear map" title="Clear map" data-icon="trash"></button>
 </div>
-<div id="list"></div>
+<div id="list" role="region" aria-label="Places and routes" tabindex="0"></div>
 <div id="tools"><button class="action primary" id="add" data-icon="plus">Add place</button>
 <button class="action secondary" id="drawRoute" data-icon="route">Draw route</button></div>
 </section>
@@ -738,7 +742,8 @@ $('clear').onclick=()=>{
  const previous=places;places=[];refresh();notify('Map cleared',()=>{places=previous.concat(places)})
 };
 function refresh(){
- $('count').textContent=places.length;$('list').replaceChildren();
+ const list=$('list'), previousTop=list.scrollTop;
+ $('count').textContent=places.length;list.replaceChildren();
  $('clear').disabled=!places.length;
  for(let [i,p] of places.entries()){
   const item=document.createElement('div');item.className='item';
@@ -759,9 +764,10 @@ function refresh(){
   show.title='Centre on '+p.label;edit.title='Edit '+p.label;edit.setAttribute('aria-label',edit.title);
   show.onclick=()=>{if(mobile.matches)sidebar(false);if(p.nodes){fit([p]);return}move({...project(p),z:Math.max(14,view.z)})};
   edit.onclick=()=>openEditor(i);
-  $('list').append(item)
+  list.append(item)
  }
-requestDraw();persist()
+ list.scrollTop=previousTop;
+ requestDraw();persist()
 }
 function choices(container,list,active,render,choose,update=selectStyle){
  $(container).replaceChildren();
